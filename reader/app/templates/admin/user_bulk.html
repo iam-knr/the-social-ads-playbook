@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}{% block content %}
+{% if results is none %}
+<div class="card" style="max-width:640px"><h2>Add several users</h2><p class="muted">One per line. Add a name after a comma if you like: <code>asha@example.com, Asha</code></p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><label for="lines">Emails</label><textarea id="lines" name="lines" rows="9" required></textarea>
+<label for="role">Role</label><select id="role" name="role"><option value="user">User (reader)</option><option value="admin">Admin</option></select>
+<div class="actions"><button class="btn" type="submit">Create accounts</button></div></form></div>
+{% else %}
+<div class="card"><h2>Results</h2><p>Temporary passwords are shown only now. Copy the table.</p>
+<div class="tablewrap"><table class="t" id="res"><thead><tr><th>Email</th><th>Name</th><th>Temporary password</th><th>Result</th></tr></thead><tbody>
+{% for e,n,p,s in results %}<tr><td>{{ e }}</td><td>{{ n }}</td><td>{% if p %}<code>{{ p }}</code>{% endif %}</td><td>{{ s }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="hint">Sign-in page: {{ login_url }}</p>
+<div class="actions"><button class="btn small" type="button" onclick="var t=[...document.querySelectorAll('#res tbody tr')].map(r=>[...r.children].map(c=>c.innerText).join('\t')).join('\n');navigator.clipboard.writeText(t);this.textContent='Copied'">Copy table</button><a class="btn ghost small" href="{{ url_for('admin.users') }}">Back to users</a></div></div>
+{% endif %}{% endblock %}

@@ -1,0 +1,68 @@
+/* Injected into every book page. Keep it self-contained: it styles only the
+   reader's own elements and never touches the book's layout. */
+
+#am-bar {
+  position: fixed; right: 16px; bottom: 16px; z-index: 2147483000;
+  display: flex; gap: 8px; align-items: center;
+  font: 700 13px/1 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+#am-bar button, #am-bar a {
+  appearance: none; cursor: pointer; text-decoration: none;
+  background: #0e1b3d; color: #fff; border: 1.5px solid #0e1b3d;
+  border-radius: 999px; padding: 10px 16px; font: inherit;
+  box-shadow: 3px 3px 0 rgba(14, 27, 61, .28);
+}
+#am-bar a { background: #fff; color: #0e1b3d; }
+#am-bar button:hover, #am-bar a:hover { background: #ffd84d; color: #0e1b3d; }
+
+#am-draw {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); z-index: 2147483100;
+  display: flex; flex-direction: column; gap: 10px; padding: 16px;
+  background: #faf6ee; color: #0e1b3d; border-left: 1.5px solid #0e1b3d;
+  box-shadow: -6px 0 0 rgba(14, 27, 61, .12);
+  font: 14px/1.55 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  transform: translateX(102%); transition: transform .22s ease;
+  overflow-y: auto;
+}
+#am-draw.open { transform: none; }
+#am-draw .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#am-draw h4 { margin: 0; font-size: 15px; }
+#am-draw #am-x {
+  border: 1.5px solid #0e1b3d; background: #fff; border-radius: 8px;
+  width: 30px; height: 30px; cursor: pointer; font: inherit; font-weight: 800;
+}
+#am-draw #am-x:hover { background: #ffd84d; }
+#am-draw textarea {
+  flex: 1 1 auto; min-height: 180px; resize: vertical;
+  padding: 12px; border: 1.5px solid #0e1b3d; border-radius: 10px;
+  background: #fff; color: #0e1b3d; font: 15px/1.6 Georgia, serif;
+}
+#am-draw textarea:focus-visible { outline: 3px solid #2f5bff; outline-offset: 2px; }
+#am-draw .imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#am-draw .imgs img {
+  width: 100%; height: auto; border: 1.5px solid #d9d2c2; border-radius: 8px; display: block;
+}
+#am-draw a { color: #0e1b3d; font-weight: 700; }
+#am-draw small { color: #5b6377; font-size: 12px; line-height: 1.5; }
+
+#am-wm {
+  position: fixed; inset: 0; z-index: 2147482000; pointer-events: none;
+  overflow: hidden; opacity: .5;
+}
+#am-wm span {
+  position: absolute; transform: rotate(-24deg);
+  font: 600 13px/1 system-ui, sans-serif; color: #5b6377; white-space: nowrap;
+  opacity: .35; user-select: none;
+}
+
+#am-toast {
+  position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 2147483200;
+  max-width: min(420px, 90vw); padding: 11px 16px; border-radius: 10px;
+  background: #0e1b3d; color: #fff; border: 1.5px solid #0e1b3d;
+  font: 600 13px/1.5 'Plus Jakarta Sans', system-ui, sans-serif;
+  box-shadow: 3px 3px 0 rgba(14, 27, 61, .28); text-align: center;
+}
+
+@media print {
+  #am-bar, #am-draw, #am-toast { display: none !important; }
+}

@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ site_name }} — digital reader</title>
+<meta name="description" content="Read {{ site_name }} as a private, login-only digital reader. Preview a chapter, then request your copy.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+</head><body class="landing">
+<header class="top"><a class="brand" href="{{ url_for('site.landing') }}"><img src="{{ url_for('static', filename='logo-mark.png') }}" alt=""><span>{{ site_name }}</span></a>
+<nav aria-label="Main"><a href="#inside">What's inside</a><a href="#request">Request a copy</a><a class="btn small ghost" href="{{ url_for('auth.login') }}">Sign in</a></nav></header>
+
+<main class="wrap">
+<section class="hero">
+  <p class="kicker">Private digital reader</p>
+  <h1>{{ site_name }}</h1>
+  <p class="lead">The full book, chapter by chapter, in a reader built for taking notes. Ask for your copy and I will set up your sign-in personally.</p>
+  <div class="actions">
+    <button class="btn" type="button" data-preview-open="{% if chapters %}{{ chapters[0]['slug'] }}{% endif %}" {% if not chapters %}disabled{% endif %}>Read a free chapter</button>
+    <button class="btn ghost" type="button" data-goto="request">Request your copy</button>
+  </div>
+  <p class="hint">Support: <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+</section>
+
+<section id="inside" class="section">
+  <h2>What's inside</h2>
+  <div class="grid">
+    <div class="card"><h3>Every chapter, one page</h3><p class="muted">Read straight through or jump to the chapter you need. Your place and last page are kept.</p></div>
+    <div class="card"><h3>Notes beside the text</h3><p class="muted">Write per-chapter notes and paste your own screenshots. Notes sync as you type.</p></div>
+    <div class="card"><h3>Your copy, your account</h3><p class="muted">Sign-in only, no public links. Pages carry your email, so a leaked screenshot can be traced to the account that took it.</p></div>
+  </div>
+</section>
+
+{% if chapters %}
+<section class="section">
+  <h2>Preview chapters</h2>
+  <p class="muted">Opens in a reader window, no sign-in needed.</p>
+  <ul class="chips">
+    {% for c in chapters %}<li><button class="chip" type="button" data-preview-open="{{ c['slug'] }}">{{ c['title'] }}</button></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section id="request" class="section">
+  <div class="card form-card">
+    <h2>Request your copy</h2>
+    <p class="muted">Tell me how you are reading it and I will send your sign-in details. This takes a day at most.</p>
+    {% if thanks %}<div class="msg ok" role="status">Thank you. Your request is in. I will email your sign-in details to the address you gave. Questions meanwhile: <strong>{{ support_email }}</strong></div>{% endif %}
+    {% if error %}<div class="msg err" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('site.request_copy') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="two">
+        <div><label for="f-name">Your name</label><input id="f-name" type="text" name="name" required value="{{ form.name if form else '' }}" autocomplete="name"></div>
+        <div><label for="f-email">Email</label><input id="f-email" type="email" name="email" required value="{{ form.email if form else '' }}" autocomplete="email"></div>
+      </div>
+      <label for="f-phone">Phone or WhatsApp <span class="hint inline">(optional)</span></label>
+      <input id="f-phone" type="text" name="phone" value="{{ form.phone if form else '' }}" autocomplete="tel">
+      <fieldset class="fieldset">
+        <legend>Have you bought the paperback, or do you want just the digital learning experience?</legend>
+        {% for key, label in intents.items() %}
+        <label class="radio"><input type="radio" name="intent" value="{{ key }}" {% if (form and form.intent==key) or (not form and loop.first) %}checked{% endif %} required> <span>{{ label }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <label for="f-msg">Anything else? <span class="hint inline">(optional)</span></label>
+      <textarea id="f-msg" name="message" rows="3" placeholder="Where you are stuck, what you want to read first…">{{ form.message if form else '' }}</textarea>
+      <div class="actions"><button class="btn" type="submit">Send request</button><span class="hint">No payment here. I reply by email first.</span></div>
+    </form>
+  </div>
+</section>
+
+<section id="support" class="section">
+  <h2>Support</h2>
+  <p>Problems signing in, lost your password, or accessing your copy? Write to <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap"><p>{{ site_name }} · <a href="{{ url_for('auth.login') }}">Sign in</a> · <a href="mailto:{{ support_email }}">{{ support_email }}</a></p></div></footer>
+
+<dialog id="pv" class="pv" aria-label="Chapter preview">
+  <div class="pv-head">
+    <strong id="pv-title">Chapter preview</strong>
+    <div class="pv-tabs" id="pv-tabs" role="tablist">
+      {% for c in chapters %}<button class="chip" type="button" role="tab" data-preview-open="{{ c['slug'] }}">{{ c['title'] }}</button>{% endfor %}
+    </div>
+    <button class="pv-x" type="button" id="pv-close" aria-label="Close preview">Close</button>
+  </div>
+  <iframe id="pv-frame" title="Chapter preview" loading="lazy" src="about:blank"></iframe>
+</dialog>
+
+<script src="{{ url_for('static', filename='landing.js') }}" defer></script>
+</body></html>

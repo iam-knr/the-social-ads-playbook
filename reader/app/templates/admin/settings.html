@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}{% block content %}
+<div class="card" style="max-width:720px"><h2>Default settings</h2><p class="muted">These apply to everyone straight away.</p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for i in items %}
+{% if i['typ']=='bool' %}<label style="font-weight:600;margin-top:18px"><input type="checkbox" name="{{ i['key'] }}" {{ 'checked' if i['value'] }}> {{ i['label'] }}</label>
+{% elif i['options'] %}<label for="{{ i['key'] }}">{{ i['label'] }}</label><select id="{{ i['key'] }}" name="{{ i['key'] }}">{% for o in i['options'] %}<option {{ 'selected' if o==i['value'] }}>{{ o }}</option>{% endfor %}</select>
+{% else %}<label for="{{ i['key'] }}">{{ i['label'] }}</label><input id="{{ i['key'] }}" type="{{ 'number' if i['typ']=='int' else 'text' }}" name="{{ i['key'] }}" value="{{ i['value'] }}">{% endif %}
+{% if i['help'] %}<p class="hint">{{ i['help'] }}</p>{% endif %}
+{% endfor %}
+<div class="actions"><button class="btn" type="submit">Save settings</button></div></form></div>{% endblock %}

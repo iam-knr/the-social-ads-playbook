@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Admin | {{ site_name }}{% endblock %}
+{% block body %}<main class="wrap"><h1>Admin</h1>
+<div class="sub"><a href="{{ url_for('admin.users') }}" class="{{ 'on' if tab=='users' }}">Users</a><a href="{{ url_for('admin.leads') }}" class="{{ 'on' if tab=='leads' }}">Copy requests</a><a href="{{ url_for('admin.events') }}" class="{{ 'on' if tab=='events' }}">Activity log</a><a href="{{ url_for('admin.settings') }}" class="{{ 'on' if tab=='settings' }}">Settings</a></div>
+{% block content %}{% endblock %}</main>{% endblock %}

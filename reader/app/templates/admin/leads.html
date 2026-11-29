@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}{% block content %}
+<div class="actions" style="margin:0 0 16px">
+  <strong>{{ total }} request{{ '' if total==1 else 's' }}</strong>
+  <a class="btn ghost small" href="{{ url_for('admin.leads') }}">All</a>
+  <a class="btn ghost small" href="{{ url_for('admin.leads', status='new') }}">New {{ counts.get('new', 0) }}</a>
+  <a class="btn ghost small" href="{{ url_for('admin.leads', status='contacted') }}">Contacted {{ counts.get('contacted', 0) }}</a>
+  <a class="btn ghost small" href="{{ url_for('admin.leads', status='invited') }}">Invited {{ counts.get('invited', 0) }}</a>
+  <a class="btn ghost small" href="{{ url_for('admin.leads', status='closed') }}">Closed {{ counts.get('closed', 0) }}</a>
+</div>
+<p class="hint">Someone who asked for a copy. "Invited" means you created their account in Users and sent the details. To add one, use <a href="{{ url_for('admin.user_new') }}">Add user</a>.</p>
+<div class="tablewrap"><table class="t"><thead><tr><th>Person</th><th>Paperback or digital</th><th>Message</th><th>Status</th><th>Asked</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr>
+<td><strong>{{ r['name'] }}</strong><br><a href="mailto:{{ r['email'] }}">{{ r['email'] }}</a>{% if r['phone'] %}<br><span class="muted">{{ r['phone'] }}</span>{% endif %}</td>
+<td><span class="pill">{{ {'paperback':'Paperback','digital':'Digital only','both':'Both / undecided'}.get(r['intent'], r['intent']) }}</span></td>
+<td class="muted" style="max-width:340px">{{ r['message'] or '—' }}</td>
+<td><span class="pill {{ 'ok' if r['status']=='invited' else ('bad' if r['status']=='closed' else '') }}">{{ r['status'] }}</span></td>
+<td>{{ r['created_at']|dt }}</td>
+<td>
+<form method="post" action="{{ url_for('admin.lead_action', lid=r['id'], action='invited') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="{{ st }}"><button class="btn small" type="submit">Mark invited</button></form>
+<form method="post" action="{{ url_for('admin.lead_action', lid=r['id'], action='contacted') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="{{ st }}"><button class="btn ghost small" type="submit">Contacted</button></form>
+<form method="post" action="{{ url_for('admin.lead_action', lid=r['id'], action='closed') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="{{ st }}"><button class="btn ghost small" type="submit">Close</button></form>
+</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No requests yet. The landing page form writes here.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}My notes | {{ site_name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='notes.css') }}">{% endblock %}
+{% block body %}<main class="wrap notes-wrap">
+<div class="notes-layout">
+<aside class="notes-list"><div class="actions" style="margin:0 0 10px"><button class="btn small" id="new" type="button">New note</button></div>
+<input type="search" id="q" placeholder="Search notes" aria-label="Search notes"><ul id="list"></ul></aside>
+<section class="notes-edit" id="edit" hidden>
+<input type="text" id="title" placeholder="Title" aria-label="Title" maxlength="200">
+<textarea id="body" placeholder="Write here. Paste or drop your own screenshots too." aria-label="Note"></textarea>
+<div id="imgs" class="imgs"></div>
+<div class="actions"><label class="btn ghost small" for="file">Add image</label><input type="file" id="file" accept="image/*" multiple hidden><span id="state" class="muted" role="status"></span><span style="flex:1"></span><button class="btn danger small" id="del" type="button">Delete note</button></div>
+<p class="hint">Screenshots of this book's own pages are not allowed. If one is added, the account is suspended. Questions: <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+</section>
+<section class="notes-empty" id="empty"><p class="muted">Pick a note or start a new one.</p></section>
+</div></main>
+<script src="{{ url_for('static', filename='notes.js') }}" defer></script>{% endblock %}

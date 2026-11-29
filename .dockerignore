@@ -1,0 +1,16 @@
+.git
+.gitignore
+.mlai
+.venv
+**/.venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+reader/tests
+reader/.env
+**/.env
+**/.env.*
+!reader/.env.example
+**/*.log
+**/.pytest_cache
+**/.DS_Store

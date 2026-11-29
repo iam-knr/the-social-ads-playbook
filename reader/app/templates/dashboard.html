@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Dashboard | {{ site_name }}{% endblock %}
+{% block body %}<main class="wrap">
+<h1>Welcome{{ (', ' ~ user['name']) if user['name'] }}</h1><p class="lead">Read the book, and keep your own notes next to it.</p>
+<p><span class="pill {{ 'ok' if user['status']=='active' else 'bad' }}">{{ user['status']|upper }}</span> <span class="muted" style="font-size:14px">signed in as {{ user['email'] }}</span></p>
+<div class="grid">
+<div class="card"><h2>Read</h2>
+{% if user['last_page'] and user['last_page'].startswith('/book/') %}<p>Pick up where you left off.</p><a class="btn" href="{{ user['last_page'] }}">Continue reading</a>{% else %}<p>Start at the front cover.</p><a class="btn" href="{{ url_for('book.read') }}">Open the book</a>{% endif %}
+<a class="btn ghost" style="margin-left:6px" href="{{ url_for('book.read') }}">Contents</a></div>
+<div class="card"><h2>My notes</h2><p>{{ total }} note{{ '' if total==1 else 's' }} saved in your account.</p><a class="btn" href="{{ url_for('notes.notes_page') }}">Open scratchpad</a></div>
+</div>
+<h2>Recent notes</h2>
+{% if notes %}<div class="tablewrap"><table class="t"><thead><tr><th>Note</th><th>Chapter</th><th>Screenshots</th><th>Updated</th></tr></thead><tbody>
+{% for n in notes %}<tr><td><a href="{{ url_for('notes.notes_page') }}?n={{ n['id'] }}">{{ n['title'] or 'Untitled note' }}</a></td><td>{{ n['chapter'] or '' }}</td><td>{{ n['imgs'] }}</td><td>{{ n['updated_at']|dt }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No notes yet. Open the scratchpad to start one.</p>{% endif %}
+<div class="card" style="margin-top:30px"><h3>Good to know</h3><p class="hint" style="font-size:14px">Your notes can include screenshots from your own accounts. Screenshots of this book's own screens are not allowed in notes. If a book screenshot is added, the account is suspended and you will be asked to contact <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p></div>
+</main>{% endblock %}

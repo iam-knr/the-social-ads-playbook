@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>Your reader is ready, the book is still building</h1>
+<p class="lead">Your account works. The pages have not been published to this server yet, so there is nothing to open here.</p>
+<p>Nothing is wrong with your access. Write to <a href="mailto:{{ support_email }}">{{ support_email }}</a> and I will tell you when it goes live.</p>
+<p><a class="btn" href="{{ url_for('auth.dashboard') }}">Back to dashboard</a></p>
+{% endblock %}

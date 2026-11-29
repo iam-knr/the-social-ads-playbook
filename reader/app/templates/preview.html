@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} — preview</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#0e1b3d;--muted:#5b6377;--line:#d9d2c2;--cream:#faf6ee;--yellow:#ffd84d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.75 Georgia,'Iowan Old Style',serif}
+.bar{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1.5px solid var(--line);background:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:13px;flex-wrap:wrap}
+.bar b{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.bar a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:2px solid var(--yellow)}
+article{max-width:660px;margin:0 auto;padding:34px 22px 60px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.02em;margin:0 0 18px}
+article img{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.nav{display:flex;justify-content:space-between;gap:14px;margin-top:40px;padding-top:18px;border-top:1.5px solid var(--line);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px}
+.nav a{color:var(--ink);font-weight:700;text-decoration:none}
+.cta{margin-top:28px;padding:16px 18px;background:#fff;border:1.5px solid var(--ink);border-radius:12px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:14px}
+.cta a{font-weight:800;color:var(--ink)}
+</style></head><body>
+<div class="bar"><b>Free preview</b><span>{{ title }}</span><a href="/#request">Request the full book</a></div>
+<article>{{ body|safe }}
+<div class="cta">End of preview. <a href="/#request">Request your copy</a> to keep reading.</div>
+<div class="nav">
+  {% if prev_c %}<a href="/preview/{{ prev_c.slug }}">&larr; {{ prev_c.title }}</a>{% else %}<span></span>{% endif %}
+  {% if next_c %}<a href="/preview/{{ next_c.slug }}">{{ next_c.title }} &rarr;</a>{% endif %}
+</div>
+</article></body></html>

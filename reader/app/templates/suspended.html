@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Account suspended | {{ site_name }}{% endblock %}
+{% block body %}<main class="center"><div class="card">
+<h1>Your account is suspended</h1>
+<p class="lead">{% if reason %}{{ reason }} {% endif %}Please contact support at <a href="mailto:{{ support_email }}">{{ support_email }}</a> to get access back.</p>
+<p class="hint">Include the email address you sign in with.</p>
+<div class="actions"><a class="btn" href="mailto:{{ support_email }}?subject=Account%20suspended">Email support</a></div>
+</div></main>{% endblock %}

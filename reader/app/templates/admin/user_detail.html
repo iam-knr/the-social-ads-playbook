@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}{% block content %}
+<p><a href="{{ url_for('admin.users') }}">&larr; All users</a></p>
+{% for m in get_flashed_messages() %}<div class="msg info" role="status">{{ m }}</div>{% endfor %}
+{% if reset %}<div class="card"><h2>New temporary password</h2><p>Shown only now. They are signed out everywhere.</p><div class="code">{{ reset['password'] }}</div>
+{% if reset['must'] %}<p class="hint">They will set their own password at the next sign-in.</p>{% endif %}
+<textarea id="msg" rows="5" readonly style="margin-top:12px">Hi {{ u['name'] or 'there' }}, your password is reset.
+Sign in: {{ reset['login_url'] }}
+Email: {{ u['email'] }}
+Temporary password: {{ reset['password'] }}
+{% if reset['must'] %}You will be asked to set your own password after you sign in.{% endif %}</textarea>
+<div class="actions"><button class="btn small" type="button" onclick="navigator.clipboard.writeText(document.getElementById('msg').value);this.textContent='Copied'">Copy message</button></div></div>{% endif %}
+<div class="card"><h2>{{ u['name'] or u['email'] }}</h2>
+<p><span class="pill {{ 'ok' if u['status']=='active' else 'bad' }}">{{ u['status']|upper }}</span> <span class="pill {{ 'admin' if u['role']=='admin' }}">{{ u['role']|upper }}</span> &nbsp; {{ u['email'] }}</p>
+<p class="muted">Created {{ u['created_at']|dt }} &middot; Last sign-in {{ u['last_login_at']|dt if u['last_login_at'] else 'never' }} &middot; {{ notes }} note{{ '' if notes==1 else 's' }} &middot; {{ u['strikes'] }} capture strike{{ '' if u['strikes']==1 else 's' }}</p>
+{% if u['status']=='suspended' %}<div class="msg err">Suspended {{ u['suspended_at']|dt if u['suspended_at'] }}. Reason shown to them: {{ u['suspended_reason'] }}</div>
+<form method="post" action="{{ url_for('admin.user_unsuspend', uid=u['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" type="submit">Reactivate account</button></form>
+{% else %}<form method="post" action="{{ url_for('admin.user_suspend', uid=u['id']) }}" class="actions"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="reason" placeholder="Reason shown to them (optional)" style="max-width:360px"><button class="btn warn small" type="submit">Suspend</button></form>{% endif %}</div>
+<div class="grid">
+<div class="card"><h3>Profile</h3><form method="post" action="{{ url_for('admin.user_profile', uid=u['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="n">Name</label><input id="n" type="text" name="name" value="{{ u['name'] }}"><label for="r">Role</label><select id="r" name="role"><option value="user" {{ 'selected' if u['role']=='user' }}>User</option><option value="admin" {{ 'selected' if u['role']=='admin' }}>Admin</option></select>
+<div class="actions"><button class="btn small" type="submit">Save</button></div></form></div>
+<div class="card"><h3>Reset password</h3><p class="hint">Use this when someone lost their password. Leave empty to generate one.</p><form method="post" action="{{ url_for('admin.user_reset', uid=u['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="text" name="password" placeholder="Optional: type a temporary password" autocomplete="off"><div class="actions"><button class="btn small" type="submit">Reset password</button></div></form></div>
+<div class="card"><h3>Delete account</h3><p class="hint">Removes the person and all their notes and uploads. This cannot be undone.</p><form method="post" action="{{ url_for('admin.user_delete', uid=u['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="text" name="confirm" placeholder="Type their email to confirm" autocomplete="off"><div class="actions"><button class="btn danger small" type="submit">Delete</button></div></form></div></div>
+<h2>Recent activity</h2><div class="tablewrap"><table class="t"><thead><tr><th>When</th><th>Event</th><th>Details</th></tr></thead><tbody>
+{% for e in ev %}<tr><td>{{ e['ts']|dt }}</td><td>{{ e['type'] }}{% if e['actor'] %}<br><span class="hint">by {{ e['actor'] }}</span>{% endif %}</td><td>{% if e['type']=='shot_match' %}Matched book screenshot {{ e['d'].get('matched') }} ({{ e['d'].get('score') }} points). <a href="{{ url_for('admin.flagged', eid=e['id']) }}" target="_blank" rel="noopener">View the uploaded image</a>{% else %}{{ e['d'].items()|map('join', ': ')|join(', ') if e['d'] else '' }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">Nothing yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

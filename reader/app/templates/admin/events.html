@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}{% block content %}
+<form method="get" class="actions" style="margin:0 0 16px"><select name="type" style="max-width:240px"><option value="">All events</option>{% for x in types %}<option value="{{ x }}" {{ 'selected' if x==t }}>{{ x }}</option>{% endfor %}</select><button class="btn ghost small" type="submit">Filter</button></form>
+<div class="tablewrap"><table class="t"><thead><tr><th>When</th><th>Event</th><th>Person</th><th>Details</th><th>IP</th></tr></thead><tbody>
+{% for e in rows %}<tr><td>{{ e['ts']|dt }}</td><td>{{ e['type'] }}{% if e['actor'] %}<br><span class="hint">by {{ e['actor'] }}</span>{% endif %}</td><td>{% if e['user_id'] %}<a href="{{ url_for('admin.user_detail', uid=e['user_id']) }}">{{ e['email'] }}</a>{% endif %}</td>
+<td>{% if e['type']=='shot_match' %}Matched {{ e['d'].get('matched') }} ({{ e['d'].get('score') }}). <a href="{{ url_for('admin.flagged', eid=e['id']) }}" target="_blank" rel="noopener">View upload</a>{% else %}{{ e['d'].items()|map('join', ': ')|join(', ') if e['d'] else '' }}{% endif %}</td><td>{{ e['ip'] or '' }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No events.</td></tr>{% endfor %}</tbody></table></div>
+<div class="actions">{% if page>1 %}<a class="btn ghost small" href="?type={{ t }}&page={{ page-1 }}">Newer</a>{% endif %}<span class="muted">Page {{ page }} of {{ pages }}</span>{% if page<pages %}<a class="btn ghost small" href="?type={{ t }}&page={{ page+1 }}">Older</a>{% endif %}</div>{% endblock %}

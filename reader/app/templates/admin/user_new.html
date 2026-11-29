@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}{% block content %}
+{% if result %}
+<div class="card"><h2>Account created</h2>
+<p>Share these with {{ result['name'] or result['email'] }}. The password is shown only now.</p>
+<label>Email</label><div class="code">{{ result['email'] }}</div>
+<label>Temporary password</label><div class="code" id="pw">{{ result['password'] }}</div>
+{% if result['must'] %}<p class="hint">They will be asked to set their own password at first sign-in.</p>{% endif %}
+<label>Message to send</label><textarea id="msg" rows="7" readonly>Hi {{ result['name'] or 'there' }},
+
+Your access to "{{ site_name }}" is ready.
+Sign in: {{ login_url }}
+Email: {{ result['email'] }}
+Temporary password: {{ result['password'] }}
+{% if result['must'] %}You will be asked to set your own password after you sign in.{% endif %}
+Need help? Email {{ support_email }}.</textarea>
+<div class="actions"><button class="btn small" type="button" onclick="navigator.clipboard.writeText(document.getElementById('msg').value);this.textContent='Copied'">Copy message</button><a class="btn ghost small" href="{{ url_for('admin.user_new') }}">Add another</a><a class="btn ghost small" href="{{ url_for('admin.users') }}">Back to users</a></div></div>
+{% else %}
+<div class="card" style="max-width:560px"><h2>Add a user</h2>
+{% if error %}<div class="msg err" role="alert">{{ error }}</div>{% endif %}
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="email">Email</label><input id="email" type="email" name="email" value="{{ form['email'] }}" required>
+<label for="name">Name (optional)</label><input id="name" type="text" name="name" value="{{ form['name'] }}">
+<label for="role">Role</label><select id="role" name="role"><option value="user" {{ 'selected' if form['role']=='user' }}>User (reader)</option><option value="admin" {{ 'selected' if form['role']=='admin' }}>Admin</option></select>
+<label>Password</label>
+<label style="font-weight:500;margin:6px 0"><input type="radio" name="mode" value="generate" {{ 'checked' if form['mode']!='custom' }}> Generate one for me</label>
+<label style="font-weight:500;margin:6px 0"><input type="radio" name="mode" value="custom" {{ 'checked' if form['mode']=='custom' }}> I will type one</label>
+<input type="text" name="password" value="{{ form['password'] }}" placeholder="Only if you typed one" autocomplete="off">
+<div class="actions"><button class="btn" type="submit">Create account</button><a class="btn ghost" href="{{ url_for('admin.users') }}">Cancel</a></div></form></div>
+{% endif %}{% endblock %}

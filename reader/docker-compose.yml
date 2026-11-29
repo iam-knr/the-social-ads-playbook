@@ -1,0 +1,14 @@
+services:
+  reader:
+    image: ghcr.io/${GH_OWNER:-iam-knr}/ebook-reader:${READER_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: reader/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - reader-data:/data
+volumes:
+  reader-data:
